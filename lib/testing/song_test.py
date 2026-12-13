@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
 
 from song import Song
+import pytest
 
-Song.count = 0
-Song.genres = []
-Song.artists = []
-Song.genre_count = {}
-Song.artists_count = {}
 
 class TestSong:
     '''Class "Song" in song.py'''
 
-    Song("99 Problems", "Jay Z", "Rap")
-    Song("Halo", "Beyonce", "Pop")
-    Song("Smells Like Teen Spirit", "Nirvana", "Rock")
+    @pytest.fixture(autouse=True)
+    def reset_song_state(self):
+        Song.count = 0
+        Song.genres = []
+        Song.artists = []
+        Song.genre_count = {}
+        Song.artists_count = {}
+
+        Song("99 Problems", "Jay Z", "Rap")
+        Song("Halo", "Beyonce", "Pop")
+        Song("Smells Like Teen Spirit", "Nirvana", "Rock")
 
     def test_saves_name_artist_genre(self):
         '''instantiates with a name, artist, and genre.'''
@@ -24,6 +28,7 @@ class TestSong:
 
     def test_has_song_count(self):
         '''counts the total number of Song objects.'''
+        Song("Out of Touch", "Hall and Oates", "Pop")
         assert(Song.count == 4)
         Song("Sara Smile", "Hall and Oates", "Pop")
         assert(Song.count == 5)
@@ -36,18 +41,23 @@ class TestSong:
 
     def test_has_artists(self):
         '''keeps track of all Song artists.'''
+        Song("Out of Touch", "Hall and Oates", "Pop")
         assert("Jay Z" in Song.artists)
         assert("Beyonce" in Song.artists)
         assert("Hall and Oates" in Song.artists)
         
     def test_has_genre_count(self):
         '''keeps count of Songs for each genre.'''
+        Song("Out of Touch", "Hall and Oates", "Pop")
+        Song("Sara Smile", "Hall and Oates", "Pop")
         assert(Song.genre_count["Rap"] == 1)
         assert(Song.genre_count["Pop"] == 3)
         assert(Song.genre_count["Rock"] == 1)
 
     def test_has_artist_count(self):
         '''keeps count of Songs for each artist.'''
+        Song("Out of Touch", "Hall and Oates", "Pop")
+        Song("Sara Smile", "Hall and Oates", "Pop")
         assert(Song.artists_count["Jay Z"] == 1)
         assert(Song.artists_count["Beyonce"] == 1)
         assert(Song.artists_count["Nirvana"] == 1)
